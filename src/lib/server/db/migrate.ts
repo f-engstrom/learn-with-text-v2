@@ -26,6 +26,7 @@ import * as m0023 from './migrations/0023-albanian-indonesian';
 import * as m0024 from './migrations/0024-origin';
 import * as m0025 from './migrations/0025-hyphenated-words';
 import * as m0026 from './migrations/0026-chapters';
+import * as m0027 from './migrations/0027-mymemory-source';
 
 // Listed statically (not read from disk) so they survive bundling by Vite and the MCP entry point.
 const migrations: Record<string, Migration> = {
@@ -54,7 +55,8 @@ const migrations: Record<string, Migration> = {
 	'0023-albanian-indonesian': m0023,
 	'0024-origin': m0024,
 	'0025-hyphenated-words': m0025,
-	'0026-chapters': m0026
+	'0026-chapters': m0026,
+	'0027-mymemory-source': m0027
 };
 
 export async function migrateToLatest(db: Kysely<any>): Promise<void> {

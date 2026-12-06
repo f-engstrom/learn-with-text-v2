@@ -22,11 +22,11 @@ export const statusLabels: Record<Status, string> = {
 	ignored: 'Ignored'
 };
 
-const SOURCES: readonly Source[] = ['you', 'wiktionary', 'tutor', 'azure'];
+const SOURCES: readonly Source[] = ['you', 'wiktionary', 'tutor', 'azure', 'mymemory'];
 
 export const isSource = (value: string | undefined): value is Source => value !== undefined && (SOURCES as readonly string[]).includes(value);
 
-export const sourceLabels: Record<Source, string> = { you: 'You', wiktionary: 'Wiktionary', tutor: 'Tutor', azure: 'Azure' };
+export const sourceLabels: Record<Source, string> = { you: 'You', wiktionary: 'Wiktionary', tutor: 'Tutor', azure: 'Azure', mymemory: 'MyMemory' };
 
 /** The kinds of link in an Origin, in the order the Term form offers them. */
 export const ORIGIN_KINDS: readonly OriginKind[] = ['loanword', 'inherited', 'derived', 'calque', 'cognate'];

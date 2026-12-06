@@ -108,6 +108,17 @@
 		formElement.requestSubmit();
 	}
 
+	/**
+	 * Takes a Parent offered by a Dictionary in place of the one here. A Term saves at once; an Unknown
+	 * Word only fills it in, so it isn't made a Term without a Translation: adding one (or Save) saves both.
+	 */
+	export async function useParent(text: string) {
+		parent = text;
+		if (!term) return;
+		await tick();
+		formElement.requestSubmit();
+	}
+
 	function moveLink(from: number, to: number) {
 		const [link] = originLinks.splice(from, 1);
 		originLinks.splice(to, 0, link);

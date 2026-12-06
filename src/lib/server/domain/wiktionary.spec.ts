@@ -24,6 +24,12 @@ describe('plainText', () => {
 		).toBe('to like; to be fond of & more (informal).');
 		expect(plainText('&#1095;&#x438;')).toBe('чи');
 	});
+
+	it('leaves out an inline style sheet', () => {
+		expect(plainText('to begin<style data-mw-deduplicate="x">.mw-parser-output .tag{font-style:italic}</style> <span>[with infinitive]</span>')).toBe(
+			'to begin [with infinitive]'
+		);
+	});
 });
 
 describe('lookUp', () => {
@@ -66,6 +72,86 @@ describe('lookUp', () => {
 		expect((await lookUp(source, ru, { normalised: 'вокзал', text: 'вокзал' }))?.etymologies).toEqual([
 			{ heading: 'Etymology', links: [{ kind: 'loanword', language: 'English', word: 'Vauxhall' }], note: 'Borrowed from English Vauxhall.' }
 		]);
+	});
+
+	describe('a form of another word', () => {
+		const glossary = (word: string) => `<a rel="mw:WikiLink" href="/wiki/Appendix:Glossary#${word}" title="Appendix:Glossary">${word}</a>`;
+		const link = (title: string, written: string) =>
+			`<span class="form-of-definition-link"><i class="Cyrl mention" lang="ru"><a rel="mw:WikiLink" href="/wiki/${title}#Russian" title="${title}">${written}</a></i> <span class="mention-gloss-paren annotation-paren">(</span><span class="mention-tr tr Latn">x</span><span class="mention-gloss-paren annotation-paren">)</span></span>`;
+		const forms = (...words: string[]) => `<span class="form-of-definition use-with-mention">${words.map(glossary).join(' ')}</span>`;
+
+		it("offers an inflection's word as the Parent, with its forms and that word's meanings", async () => {
+			const source = fake({
+				спецовки: {
+					ru: [
+						entry(
+							'Noun',
+							`<span class="form-of-definition use-with-mention">inflection of ${link('спецовка', 'спецо́вка')}:</span><ol><li>${forms('genitive', 'singular')}</li>\n<li>${forms('nominative', 'plural')}</li></ol>`,
+							// The API lists the forms again, on their own.
+							forms('genitive', 'singular'),
+							forms('nominative', 'plural')
+						)
+					]
+				},
+				спецовка: { ru: [entry('Noun', 'work clothes')] }
+			});
+			expect(await lookUp(source, ru, { normalised: 'спецовки', text: 'спецовки' })).toEqual({
+				title: 'спецовки',
+				entries: [
+					{
+						partOfSpeech: 'Noun',
+						definitions: [],
+						formOf: [
+							{
+								parent: 'спецовка',
+								written: 'спецо́вка',
+								forms: ['genitive singular', 'nominative plural'],
+								entries: [{ partOfSpeech: 'Noun', definitions: ['work clothes'] }]
+							}
+						]
+					}
+				]
+			});
+		});
+
+		it('reads the forms written before "of", beside the meanings of the word itself', async () => {
+			const source = fake({
+				привыкший: {
+					ru: [
+						entry('Participle', `<span class="form-of-definition use-with-mention">${glossary('past')} ${glossary('participle')} of ${link('привыкнуть', 'привы́кнуть')}</span>`),
+						entry('Adjective', 'accustomed')
+					]
+				},
+				привыкнуть: { ru: [entry('Verb', 'to get used to')] }
+			});
+			expect((await lookUp(source, ru, { normalised: 'привыкший', text: 'привыкший' }))?.entries).toEqual([
+				{
+					partOfSpeech: 'Participle',
+					definitions: [],
+					formOf: [{ parent: 'привыкнуть', written: 'привы́кнуть', forms: ['past participle'], entries: [{ partOfSpeech: 'Verb', definitions: ['to get used to'] }] }]
+				},
+				{ partOfSpeech: 'Adjective', definitions: ['accustomed'] }
+			]);
+		});
+
+		it("keeps to the Parent's meanings of the same part of speech, when it has some", async () => {
+			const source = fake({
+				стали: { ru: [entry('Verb', `<span class="form-of-definition use-with-mention">${glossary('past')} of ${link('стать', 'стать')}</span>`)] },
+				стать: { ru: [entry('Verb', 'to become'), entry('Noun', 'build')] }
+			});
+			const [verb] = (await lookUp(source, ru, { normalised: 'стали', text: 'стали' }))!.entries;
+			expect(verb.formOf?.[0].entries).toEqual([{ partOfSpeech: 'Verb', definitions: ['to become'] }]);
+		});
+
+		it("still offers the Parent when its meanings can't be read", async () => {
+			const source = fake({ стали: { ru: [entry('Verb', `<span class="form-of-definition use-with-mention">${glossary('past')} of ${link('стать', 'стать')}</span>`)] } });
+			source.definitions = async (title) => {
+				if (title === 'стать') throw new Error('Wiktionary answered 429');
+				return { ru: [entry('Verb', `<span class="form-of-definition use-with-mention">${glossary('past')} of ${link('стать', 'стать')}</span>`)] };
+			};
+			const [verb] = (await lookUp(source, ru, { normalised: 'стали', text: 'стали' }))!.entries;
+			expect(verb.formOf).toEqual([{ parent: 'стать', written: 'стать', forms: ['past'], entries: [] }]);
+		});
 	});
 
 	it('returns nothing when no page has the Language', async () => {

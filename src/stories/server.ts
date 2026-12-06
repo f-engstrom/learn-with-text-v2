@@ -5,6 +5,7 @@
  */
 import { action } from 'storybook/actions';
 import type { AzureResult } from '#lib/server/domain/azure.ts';
+import type { MyMemoryResult } from '#lib/server/domain/mymemory.ts';
 import type { WiktionaryResult } from '#lib/server/domain/wiktionary.ts';
 
 interface Call {
@@ -28,8 +29,19 @@ export type Server = Record<string, Reply | ((call: Call) => Reply)>;
 const wiktionary: WiktionaryResult = {
 	title: 'привыкший',
 	entries: [
-		{ partOfSpeech: 'Participle', definitions: ['past active perfective participle of привыкнуть', 'accustomed, used to'] },
-		{ partOfSpeech: 'Adjective', definitions: ['habitual'] }
+		{
+			partOfSpeech: 'Participle',
+			definitions: [],
+			formOf: [
+				{
+					parent: 'привыкнуть',
+					written: 'привы́кнуть',
+					forms: ['past active perfective participle'],
+					entries: [{ partOfSpeech: 'Verb', definitions: ['to get used (to), to get accustomed'] }]
+				}
+			]
+		},
+		{ partOfSpeech: 'Adjective', definitions: ['accustomed, used to', 'habitual'] }
 	],
 	etymologies: [
 		{
@@ -52,11 +64,14 @@ const azure: AzureResult = {
 	]
 };
 
+const myMemory: MyMemoryResult = { translations: ['accustomed', 'used to'] };
+
 /** What the Reader's endpoints answer when all goes well. */
 const defaults: Server = {
 	// The entry is always the same; its title is the Word that was looked up.
 	'GET /api/wiktionary': ({ url }) => ({ body: { ...wiktionary, title: url.searchParams.get('text') ?? wiktionary.title } }),
 	'GET /api/azure': { body: azure },
+	'GET /api/mymemory': { body: myMemory },
 	// The Tutor has nothing new: the screen keeps what its load gave it.
 	'GET /books/*/tutor': { status: 404 },
 	'POST /books/*/tutor': {},

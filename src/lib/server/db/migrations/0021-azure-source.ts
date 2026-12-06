@@ -7,7 +7,7 @@ const triggers = [
 ] as const;
 
 /** Rebuilds the translation table to allow `sources`: SQLite can't change a check constraint in place. */
-async function rebuild(db: Kysely<any>, sources: string[], copiedSource: string): Promise<void> {
+export async function rebuild(db: Kysely<any>, sources: string[], copiedSource: string): Promise<void> {
 	await db.schema
 		.createTable('translation_new')
 		.addColumn('id', 'integer', (col) => col.primaryKey().autoIncrement())

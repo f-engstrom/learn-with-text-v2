@@ -1,4 +1,4 @@
-<!-- Where a Translation came from: Wiktionary, the Tutor, Azure. A Translation you wrote shows none. -->
+<!-- Where a Translation came from: Wiktionary, the Tutor, Azure, MyMemory. A Translation you wrote shows none. -->
 <script lang="ts">
 	import type { HTMLAttributes } from 'svelte/elements';
 	import { sourceLabels } from '#lib/terms.ts';

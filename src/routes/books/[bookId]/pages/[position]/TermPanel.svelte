@@ -157,6 +157,8 @@
 		origin={term?.origin?.of ? undefined : term?.origin}
 		{yourLanguages}
 		onuseorigin={term?.followsParent && term.parent ? undefined : (origin) => termForm?.useOrigin(origin, 'wiktionary')}
+		parent={term?.parent?.text}
+		onuseparent={(parent) => termForm?.useParent(parent)}
 	/>
 	<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
 	<span class="guard end" data-guard tabindex="0" onfocus={(e) => guard(panel, 'end', e)}></span>

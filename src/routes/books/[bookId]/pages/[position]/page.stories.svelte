@@ -204,13 +204,13 @@
 <Story name="Wiktionary failed" play={choose('привыкший')} parameters={{ server: { 'GET /api/wiktionary': { status: 502 } } }} />
 
 <Story
-	name="Azure open, by L"
+	name="MyMemory open, by L"
 	play={async ({ canvas, userEvent }: Play) => {
 		await userEvent.click(word(canvas, 'привыкший'));
 		// The first L goes to Wiktionary, already open; the second opens the next.
 		await userEvent.keyboard('ll');
-		await canvas.findByRole('button', { name: '+ got used' });
-		await waitFor(() => expect(document.activeElement?.closest('[aria-label="Azure Translator"] li')).not.toBeNull());
+		await canvas.findByRole('button', { name: '+ used to' });
+		await waitFor(() => expect(document.activeElement?.closest('[aria-label="MyMemory"] li')).not.toBeNull());
 	}}
 />
 

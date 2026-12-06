@@ -1,21 +1,27 @@
 <!--
-	A built-in Dictionary's suggestions, in the Dictionary panel when Wiktionary (definitions) or Azure
-	(Azure Translator) is open. It looks the selected Word or phrase up, then shows "Looking up…", why it
+	A built-in Dictionary's suggestions, in the Dictionary panel when Wiktionary (definitions), MyMemory
+	(machine and human translations) or Azure (Azure Translator) is open. It looks the selected Word or phrase up, then shows "Looking up…", why it
 	failed, that there's nothing, or its entries, each meaning a button that adds it as a Translation from
-	that Source.
+	that Source. A Word Wiktionary only calls a form of another ("inflection of спецо́вка") shows which
+	forms, that word's own meanings to add, and a button that takes it as the Parent.
 -->
 <script lang="ts">
 	import type { AzureResult } from '#lib/server/domain/azure.ts';
+	import type { MyMemoryResult } from '#lib/server/domain/mymemory.ts';
 	import type { Language } from '#lib/server/domain/languages.ts';
 	import type { OriginSuggestion } from '#lib/server/domain/etymology.ts';
 	import type { Origin as OriginView } from '#lib/server/domain/terms.ts';
-	import type { WiktionaryResult } from '#lib/server/domain/wiktionary.ts';
+	import type { FormOf, WiktionaryResult } from '#lib/server/domain/wiktionary.ts';
 	import Origin from '#lib/components/Origin.svelte';
+	import FormOfWord from './FormOf.svelte';
+	import Meanings from './Meanings.svelte';
+	import Offer from './Offer.svelte';
+	import { normalise } from '#lib/normalise.ts';
 	import { tick } from 'svelte';
 
 	interface Props {
 		/** Which Dictionary it asks, and the Source its Translations get. */
-		source: 'wiktionary' | 'azure';
+		source: 'wiktionary' | 'mymemory' | 'azure';
 		language: Language;
 		/** The selected Word or phrase: its Normalised form and its text as written. */
 		termKey: string;
@@ -31,15 +37,25 @@
 		yourLanguages?: string[];
 		/** Takes one of Wiktionary's Etymologies as the Origin; none where the Origin isn't the Term's own. */
 		onuseorigin?: (origin: OriginSuggestion) => void;
+		/** The Term's Parent as written, so the one in use shows as such. */
+		parent?: string;
+		/** Takes the word Wiktionary says this is a form of as the Parent. */
+		onuseparent?: (parent: string) => void;
 		/** Its answer is on screen: its meanings, or that there are none. */
 		onshown?: () => void;
 	}
 
-	let { source, language, termKey, text, translations, linked = true, onadd, origin, yourLanguages = [], onuseorigin, onshown }: Props = $props();
+	let { source, language, termKey, text, translations, linked = true, onadd, origin, yourLanguages = [], onuseorigin, parent, onuseparent, onshown }: Props = $props();
 
 	/** One part of speech and its meanings, each a possible Translation. */
-	type Entry = { partOfSpeech?: string; meanings: string[] };
-	type Result = { source: 'wiktionary'; answer: WiktionaryResult } | { source: 'azure'; answer: AzureResult };
+	type Entry = { partOfSpeech?: string; meanings: string[]; formOf?: FormOf[] };
+	type Result =
+		| { source: 'wiktionary'; answer: WiktionaryResult }
+		| { source: 'mymemory'; answer: MyMemoryResult }
+		| { source: 'azure'; answer: AzureResult };
+
+	/** Each Dictionary's name, as the panel says it. */
+	const names = { wiktionary: 'Wiktionary', mymemory: 'MyMemory', azure: 'Azure Translator' };
 
 	let result = $state<Result | null | undefined>();
 	let failed = $state<string | undefined>();
@@ -49,18 +65,22 @@
 	const inUse = (e: OriginSuggestion) =>
 		!!origin && JSON.stringify([origin.links, origin.note ?? '']) === JSON.stringify([e.links, e.note ?? '']);
 
-	let entries: Entry[] | null | undefined = $derived(
-		result &&
-			(result.source === 'wiktionary'
-				? result.answer.entries.map((e) => ({ partOfSpeech: e.partOfSpeech, meanings: e.definitions }))
-				: result.answer.entries.map((e) => ({ partOfSpeech: e.partOfSpeech || undefined, meanings: e.translations })))
-	);
+	let entries: Entry[] | null | undefined = $derived(result && toEntries(result));
+
+	function toEntries(result: Result): Entry[] {
+		if (result.source === 'wiktionary') return result.answer.entries.map((e) => ({ partOfSpeech: e.partOfSpeech, meanings: e.definitions, formOf: e.formOf }));
+		if (result.source === 'mymemory') return [{ meanings: result.answer.translations }];
+		return result.answer.entries.map((e) => ({ partOfSpeech: e.partOfSpeech || undefined, meanings: e.translations }));
+	}
+
+	/** What a Dictionary's own refusals mean, by its name and the status it answers with. */
+	const refusals: Record<string, string> = {
+		'azure 503': 'Azure Translator isn’t set up.',
+		'mymemory 429': 'MyMemory’s free translations for today are used up; try again tomorrow.'
+	};
 
 	/** Why a lookup failed, in the panel's words. */
-	function failure(status: number) {
-		if (source === 'wiktionary') return "Couldn't reach Wiktionary.";
-		return status === 503 ? 'Azure Translator isn’t set up.' : 'Couldn’t reach Azure Translator.';
-	}
+	const failure = (status: number) => refusals[`${source} ${status}`] ?? `Couldn’t reach ${names[source]}.`;
 
 	$effect(() => {
 		const asked = source;
@@ -82,10 +102,9 @@
 		return () => controller.abort();
 	});
 
-	const added = (meaning: string) => translations.some((t) => t.toLocaleLowerCase() === meaning.toLocaleLowerCase());
-</script>
+	const isParent = (form: FormOf) => !!parent && normalise(parent, language) === normalise(form.parent, language);</script>
 
-<section class="suggestions" aria-label={source === 'wiktionary' ? 'Wiktionary' : 'Azure Translator'}>
+<section class="suggestions" aria-label={names[source]}>
 	{#if result?.source === 'wiktionary' && linked}
 		<p class="about">
 			<a href="https://en.wiktionary.org/wiki/{encodeURIComponent(result.answer.title.replaceAll(' ', '_'))}" target="_blank" rel="noreferrer"
@@ -104,24 +123,17 @@
 	{:else}
 		{#each entries as entry, i (i)}
 			{#if entry.partOfSpeech}<p class="part">{entry.partOfSpeech}</p>{/if}
-			<ol>
-				{#each entry.meanings as meaning, j (j)}
-					<li>
-						<button type="button" disabled={added(meaning)} onclick={() => onadd(meaning)} title="Add as a Translation"
-							>{added(meaning) ? '✓' : '+'} {meaning}</button
-						>
-					</li>
-				{/each}
-			</ol>
+			{#each entry.formOf ?? [] as form, j (j)}
+				<FormOfWord {form} {language} isParent={isParent(form)} {onuseparent} {translations} {onadd} />
+			{/each}
+			{#if entry.meanings.length > 0}<Meanings meanings={entry.meanings} {translations} {onadd} />{/if}
 		{/each}
 		{#each etymologies as etymology, i (i)}
 			<div class="etymology">
 				<p class="part">{etymologies.length > 1 ? etymology.heading : 'Origin'}</p>
 				<Origin origin={{ ...etymology, source: 'wiktionary' }} {yourLanguages} sourced={false} />
 				{#if onuseorigin}
-					<button type="button" class="use" disabled={inUse(etymology)} onclick={() => onuseorigin(etymology)}
-						>{inUse(etymology) ? '✓ The Origin' : '+ Use as Origin'}</button
-					>
+					<Offer label="Use as Origin" takenLabel="The Origin" taken={inUse(etymology)} onclick={() => onuseorigin(etymology)} />
 				{/if}
 			</div>
 		{/each}
@@ -147,13 +159,6 @@
 		font-variant: small-caps;
 		color: var(--muted);
 	}
-	ol {
-		display: grid;
-		gap: 0.2rem;
-		margin: 0;
-		padding: 0;
-		list-style: none;
-	}
 	.etymology {
 		display: grid;
 		gap: 0.2rem;
@@ -161,28 +166,5 @@
 	}
 	.etymology .part {
 		margin-inline: -0.4rem;
-	}
-	.etymology .use {
-		justify-self: start;
-		width: auto;
-		margin-inline: -0.4rem;
-	}
-	button {
-		width: 100%;
-		padding: 0.2rem 0.4rem;
-		border: 1px solid transparent;
-		border-radius: 0.25rem;
-		background: none;
-		text-align: start;
-		font: inherit;
-		cursor: pointer;
-	}
-	button:hover:not(:disabled) {
-		border-color: var(--accent);
-		background: var(--accent-soft);
-	}
-	button:disabled {
-		color: var(--ok);
-		cursor: default;
 	}
 </style>

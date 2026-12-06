@@ -160,7 +160,7 @@ export interface YourLanguageTable {
 	added_at: string;
 }
 
-export type SourceValue = 'you' | 'wiktionary' | 'tutor' | 'azure';
+export type SourceValue = 'you' | 'wiktionary' | 'tutor' | 'azure' | 'mymemory';
 
 export interface TranslationTable {
 	id: Generated<number>;

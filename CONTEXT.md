@@ -79,7 +79,7 @@ One short meaning attached to a Term; a Term has an ordered list of them. Each T
 _Avoid_: Definition, gloss (except for what the Tutor says during a session)
 
 **Source**:
-Who added a Translation: you, Wiktionary, Azure, or the Tutor.
+Who added a Translation: you, Wiktionary, MyMemory, Azure, or the Tutor.
 _Avoid_: Origin, author
 
 **Pronunciation**:
@@ -128,7 +128,7 @@ A short, well-known public-domain work (a story, fable or essay) built into the 
 _Avoid_: Book (that's what it becomes once picked), literature, work
 
 **Dictionary**:
-A lookup source for the selected Word or phrase, opened in the Dictionary panel. Two are built in, **Wiktionary** (English Wiktionary definitions) and **Azure** (Azure Translator's dictionary entries, or a machine translation when it has none): each suggests meanings you add as a Translation with one click, with that Dictionary as its Source. The others are configured for a Language and show their own page, in the panel or a window, to copy from and paste as a Translation; a configured Wiktionary page shows beneath Wiktionary's suggestions.
+A lookup source for the selected Word or phrase, opened in the Dictionary panel. Three are built in, **Wiktionary** (English Wiktionary definitions), **MyMemory** (MyMemory's free translations of the text itself, machine-made or from its translation memory) and **Azure** (Azure Translator's dictionary entries, or a machine translation when it has none): each suggests meanings you add as a Translation with one click, with that Dictionary as its Source. The others are configured for a Language and show their own page, in the panel or a window, to copy from and paste as a Translation; a configured Wiktionary page shows beneath Wiktionary's suggestions.
 
 ### Tutoring
 

@@ -12,5 +12,9 @@ export const variables = defineEnvVars({
 	AZURE_TRANSLATOR_REGION: {
 		description: "The Azure Translator resource's region, e.g. northeurope.",
 		schema: (value) => value ?? ''
+	},
+	MYMEMORY_EMAIL: {
+		description: 'An email MyMemory can reach you at, which raises its free allowance from about 5,000 characters a day to about 50,000. Optional.',
+		schema: (value) => value ?? ''
 	}
 });

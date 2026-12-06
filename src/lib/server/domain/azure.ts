@@ -1,4 +1,5 @@
 import type { Language } from './languages';
+import { recentAnswers } from './recent-answers';
 
 /** One part of speech of Azure's answer, its translations most likely first. */
 interface AzureEntry {
@@ -75,18 +76,7 @@ export async function lookUp(
 
 /** Calls Azure Translator with the resource's key and region, keeping recent answers in memory. */
 export function azureFromWeb(key: string, region: string, fetchFn: typeof fetch = fetch, cacheSize = 500): AzureSource {
-	const cache = new Map<string, Promise<unknown>>();
-	const cached = <T>(cacheKey: string, load: () => Promise<T>): Promise<T> => {
-		let hit = cache.get(cacheKey) as Promise<T> | undefined;
-		if (!hit) {
-			hit = load();
-			// A failed request isn't kept, so the next lookup tries again.
-			hit.catch(() => cache.delete(cacheKey));
-			cache.set(cacheKey, hit);
-			if (cache.size > cacheSize) cache.delete(cache.keys().next().value!);
-		}
-		return hit;
-	};
+	const cached = recentAnswers(cacheSize);
 	const post = async (path: string, from: string, text: string) => {
 		const response = await fetchFn(`https://api.cognitive.microsofttranslator.com/${path}?api-version=3.0&from=${from}&to=en`, {
 			method: 'POST',

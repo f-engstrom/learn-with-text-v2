@@ -30,7 +30,7 @@ Domain rules sit in `src/lib/server/domain`, which the web app and the Tutor's M
 | The reading screen working together: the Term panel open or closed, the error, a Status shown before it is saved, each key's command | `ReadingScreen` in `lib/reading/screen.svelte.ts`; its data from `readingScreenData` in `lib/server/reading-screen.ts`, which the route's load and the fixtures both call |
 | Frequency | `domain/frequency.ts` |
 | Suggestion, Unknown share, Fit range, Topic | `domain/suggestions.ts`, `lib/suggestions.ts`, `domain/topics.ts` |
-| Dictionary, Dictionary panel (its tabs, which one is open) | `lib/dictionaries.ts`, `domain/wiktionary.ts`, `domain/azure.ts`; the open tab in `lib/reading/open-dictionary.svelte.ts`; the panel is `DictionaryPanel` beside the reading screen, with `Suggestions` for Wiktionary's and Azure's meanings |
+| Dictionary, Dictionary panel (its tabs, which one is open) | `lib/dictionaries.ts`, `domain/wiktionary.ts`, `domain/mymemory.ts`, `domain/azure.ts` (their endpoints share `lib/server/dictionary-lookup.ts`); the open tab in `lib/reading/open-dictionary.svelte.ts`; the panel is `DictionaryPanel` beside the reading screen, with `Suggestions` for Wiktionary's, MyMemory's and Azure's meanings (`FormOf` for a Word Wiktionary calls a form of another, with its Parent to take) |
 | Your languages | `domain/your-languages.ts` |
 | Words read, Milestone, Status history, The day so far | `domain/progress.ts` |
 | The design theme (colour, type, shape tokens; base controls and button variants `quiet`, `link`, `toggle`; `.note`, `.error`, `.card`; the Status and Due marks, `status-<Status>` and `due-<n>`, used wherever a Status or Due shows) | `src/app.css`; shown in `src/stories/theme` |

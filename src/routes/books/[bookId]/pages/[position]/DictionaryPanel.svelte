@@ -1,6 +1,6 @@
 <!--
 	The Dictionary panel, at the bottom of the Term panel: a tab for each Dictionary, at most one open.
-	Wiktionary and Azure suggest meanings to add as Translations, Wiktionary with the Language's
+	Wiktionary, MyMemory and Azure suggest meanings to add as Translations, Wiktionary with the Language's
 	Wiktionary page beneath when it has one configured; any other configured Dictionary shows its page
 	for the selected Word or phrase, or opens it in a window. Choosing the open tab closes it, and with
 	none open nothing is looked up. `reach` takes focus to it: to the first meaning to add, once there is one.
@@ -31,13 +31,17 @@
 		/** The open tab; none when the panel is closed. */
 		open: DictionaryTab | null;
 		onchoose: (tab: DictionaryTab) => void;
-		onadd: (meaning: string, source: 'wiktionary' | 'azure') => void;
+		onadd: (meaning: string, source: 'wiktionary' | 'mymemory' | 'azure') => void;
 		/** The Term's own Origin, so Wiktionary's Etymology in use shows as such. */
 		origin?: Origin;
 		/** The names of Your languages, marked in an Origin. */
 		yourLanguages?: string[];
 		/** Takes one of Wiktionary's Etymologies as the Origin; none where the Origin isn't the Term's own. */
 		onuseorigin?: (origin: OriginSuggestion) => void;
+		/** The Term's Parent as written, so the one Wiktionary offers shows as such when in use. */
+		parent?: string;
+		/** Takes the word Wiktionary says this is a form of as the Parent. */
+		onuseparent?: (parent: string) => void;
 	}
 
 	let {
@@ -53,7 +57,9 @@
 		onadd,
 		origin,
 		yourLanguages,
-		onuseorigin
+		onuseorigin,
+		parent,
+		onuseparent
 	}: Props = $props();
 
 	let embedded = $derived(dictionaries.filter((d) => d.display === 'embedded'));
@@ -98,6 +104,7 @@
 <section class="dictionary-panel" bind:this={panel}>
 	<div class="tabs" role="group" aria-label="Dictionaries">
 		<Button type="button" pressed={open === 'wiktionary'} onclick={() => onchoose('wiktionary')}>Wiktionary</Button>
+		<Button type="button" pressed={open === 'mymemory'} onclick={() => onchoose('mymemory')}>MyMemory</Button>
 		<Button
 			type="button"
 			class={azureReady ? undefined : 'unready'}
@@ -133,9 +140,13 @@
 			{origin}
 			{yourLanguages}
 			{onuseorigin}
+			{parent}
+			{onuseparent}
 			onshown={meaningsShown}
 		/>
 		{#if wiktionaryPage}{@render page(wiktionaryPage)}{/if}
+	{:else if open === 'mymemory'}
+		<Suggestions source="mymemory" {language} {termKey} {text} {translations} onadd={(meaning) => onadd(meaning, 'mymemory')} onshown={meaningsShown} />
 	{:else if open === 'azure' && !azureReady}
 		<p class="note">
 			Azure Translator isn’t set up: add <code>AZURE_TRANSLATOR_KEY</code> and <code>AZURE_TRANSLATOR_REGION</code> to <code>.env</code> and restart.

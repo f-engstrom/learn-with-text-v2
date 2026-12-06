@@ -2,16 +2,17 @@ import type { Dictionary } from '#lib/dictionaries.ts';
 import type { FlagStorage } from './persisted-flag.svelte.ts';
 
 /** A tab of the Dictionary panel: a built-in Dictionary, or a configured one by its id. */
-export type DictionaryTab = 'wiktionary' | 'azure' | number;
+export type DictionaryTab = 'wiktionary' | 'mymemory' | 'azure' | number;
 
 /**
- * The tabs that open in the panel, in order: Wiktionary, Azure when it is set up, and the configured
+ * The tabs that open in the panel, in order: Wiktionary, MyMemory, Azure when it is set up, and the configured
  * Dictionaries shown in it (the Wiktionary page aside, which the Wiktionary tab shows). A popup
  * Dictionary opens a window instead, so it is no tab to step to.
  */
 export function panelTabs(dictionaries: Pick<Dictionary, 'id' | 'display'>[], azureReady: boolean): DictionaryTab[] {
 	return [
 		'wiktionary',
+		'mymemory',
 		...(azureReady ? (['azure'] as const) : []),
 		...dictionaries.filter((d) => d.display === 'embedded').map((d) => d.id)
 	];
@@ -22,7 +23,7 @@ const write = (tab: DictionaryTab | null) => (tab === null ? 'none' : typeof tab
 
 function read(stored: string | null): DictionaryTab | null | undefined {
 	if (stored === 'none') return null;
-	if (stored === 'wiktionary' || stored === 'azure') return stored;
+	if (stored === 'wiktionary' || stored === 'mymemory' || stored === 'azure') return stored;
 	const id = /^d:(\d+)$/.exec(stored ?? '')?.[1];
 	return id === undefined ? undefined : Number(id);
 }

@@ -29,6 +29,7 @@
 
 <Story name="Closed" args={{ open: null }} />
 <Story name="Wiktionary open" />
+<Story name="MyMemory open" args={{ open: 'mymemory' }} />
 <Story name="Azure open" args={{ open: 'azure' }} />
 <Story name="Azure not set up" args={{ open: 'azure', azureReady: false }} />
 <Story name="Azure not set up, Wiktionary open" args={{ azureReady: false }} />
