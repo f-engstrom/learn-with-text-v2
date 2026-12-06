@@ -44,3 +44,6 @@ debug-storybook.log
 
 # Claude Code agents' own git worktrees.
 /.claude/worktrees
+
+# Photos of a book's pages, kept locally.
+/Piknik kap 2/
