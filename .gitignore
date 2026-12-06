@@ -41,3 +41,6 @@ debug-storybook.log
 
 # fallow's analysis cache
 /.fallow
+
+# Claude Code agents' own git worktrees.
+/.claude/worktrees
