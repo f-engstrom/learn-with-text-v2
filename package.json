@@ -28,10 +28,10 @@
 		"test:visual:update": "VITE_VISUAL=1 vitest --run --project stories --update"
 	},
 	"devDependencies": {
-		"@storybook/addon-a11y": "11.0.0-beta.1",
-		"@storybook/addon-themes": "11.0.0-beta.1",
-		"@storybook/addon-vitest": "11.0.0-beta.1",
-		"@storybook/sveltekit": "11.0.0-beta.1",
+		"@storybook/addon-a11y": "11.0.0",
+		"@storybook/addon-themes": "11.0.0",
+		"@storybook/addon-vitest": "11.0.0",
+		"@storybook/sveltekit": "11.0.0",
 		"@sveltejs/adapter-node": "^6.0.0",
 		"@sveltejs/kit": "^3.0.0",
 		"@sveltejs/vite-plugin-svelte": "^7.2.0",
@@ -42,7 +42,7 @@
 		"fallow": "^3.48.0",
 		"knip": "^6.48.0",
 		"playwright": "1.65.0",
-		"storybook": "11.0.0-beta.1",
+		"storybook": "11.0.0",
 		"svelte": "^5.57.1",
 		"svelte-check": "^4.6.0",
 		"typescript": "^6.0.3",

@@ -2,15 +2,16 @@
 	import preview from '../../../.storybook/preview';
 	import { fixtures } from '#fixtures';
 	import Screen from '#stories/Screen.svelte';
+	import { at } from '#stories/at.ts';
 	import Page from './+page.svelte';
 
 	const { routes, emptyRoutes } = fixtures;
-	const at = (path: string) => ({ sveltekit_experimental: { state: { page: { url: new URL(path, location.origin) } } } });
 	const { Story } = preview.meta({
 		title: 'Screens/You',
 		component: Screen,
 		args: { screen: Page, data: routes.you },
-		parameters: { layout: 'fullscreen', ...at('/you') }
+		beforeEach: at('/you'),
+		parameters: { layout: 'fullscreen' }
 	});
 </script>
 

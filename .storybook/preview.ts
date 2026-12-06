@@ -6,6 +6,7 @@ import { fixtures } from '../src/fixtures';
 import { startClock } from '../src/stories/clock';
 import { installServer, type Server } from '../src/stories/server';
 import '../src/app.css';
+import { link } from '@storybook/sveltekit/navigation.mock';
 
 const followed = action('link');
 
@@ -21,6 +22,8 @@ export default definePreview({
 	],
 	/** Before each story: its server, the fixtures' clock, and nothing remembered from the last story. */
 	beforeEach({ parameters }) {
+		// A link to another screen goes nowhere in a story; the Actions panel says where it led.
+		link.mockImplementation((href) => followed(href));
 		localStorage.clear();
 		const stopServer = installServer(parameters.server as Server | undefined);
 		const stopClock = startClock(fixtures.now);
@@ -41,10 +44,6 @@ export default definePreview({
 		layout: 'padded',
 		// The accessibility panel informs; it does not fail a story's test.
 		a11y: { test: 'todo' },
-		sveltekit_experimental: {
-			// A link to another screen goes nowhere in a story; the Actions panel says where it led.
-			hrefs: { '.*': { callback: (to: string) => followed(to), asRegex: true } }
-		},
 		viewport: {
 			options: {
 				phone: { name: 'Phone (under 40rem)', styles: { width: '390px', height: '844px' } },

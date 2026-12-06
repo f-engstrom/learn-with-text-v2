@@ -2,19 +2,20 @@
 	import preview from '../../../../../../.storybook/preview';
 	import { fixtures } from '#fixtures';
 	import Screen from '#stories/Screen.svelte';
+	import { at } from '#stories/at.ts';
 	import type { Server } from '#stories/server.ts';
 	import { expect, waitFor } from 'storybook/test';
 	import Page from './+page.svelte';
 
 	const { fresh, mixed, lastPage, rightToLeft, characters, afterRead, chapters, beforeChapters } = fixtures.reading;
 	const { highlight, passage, question, answered } = fixtures.tutor;
-	const at = (path: string) => ({ sveltekit_experimental: { state: { page: { url: new URL(path, location.origin) } } } });
 
 	const { Story } = preview.meta({
 		title: 'Screens/Reading',
 		component: Screen,
 		args: { screen: Page, data: mixed },
-		parameters: { layout: 'fullscreen', ...at('/books/2/pages/1') }
+		beforeEach: at('/books/2/pages/1'),
+		parameters: { layout: 'fullscreen' }
 	});
 
 	type Play = {
@@ -42,7 +43,7 @@
 	const arriving: Server = { 'GET /books/*/tutor': () => (++looks > 1 ? { body: question } : { status: 404 }) };
 </script>
 
-<Story name="A fresh Page, every Word Unknown" args={{ data: fresh }} parameters={at('/books/1/pages/1')} />
+<Story name="A fresh Page, every Word Unknown" args={{ data: fresh }} beforeEach={at('/books/1/pages/1')} />
 
 <Story name="Words in every Status" />
 
@@ -86,16 +87,16 @@
 <Story
 	name="A Character part selected"
 	args={{ data: characters }}
-	parameters={at('/books/4/pages/1')}
+	beforeEach={at('/books/4/pages/1')}
 	play={async ({ canvas, userEvent }: Play) => {
 		await userEvent.click(word(canvas, '学习'));
 		await userEvent.click(canvas.getAllByRole('button', { name: '学' }).at(-1)!);
 	}}
 />
 
-<Story name="Right to left" args={{ data: rightToLeft }} parameters={at('/books/3/pages/1')} />
+<Story name="Right to left" args={{ data: rightToLeft }} beforeEach={at('/books/3/pages/1')} />
 
-<Story name="Right to left, a Word selected" args={{ data: rightToLeft }} parameters={at('/books/3/pages/1')} play={choose('اعضای')} />
+<Story name="Right to left, a Word selected" args={{ data: rightToLeft }} beforeEach={at('/books/3/pages/1')} play={choose('اعضای')} />
 
 <Story
 	name="Due marks off"
@@ -197,7 +198,7 @@
 
 <Story name="From the Tutor: a question arrives while you read" parameters={{ server: arriving, snapshot: false }} />
 
-<Story name="From the Tutor: its Highlight is on another Page" args={{ data: { ...lastPage, ...passage } }} parameters={at('/books/2/pages/3')} />
+<Story name="From the Tutor: its Highlight is on another Page" args={{ data: { ...lastPage, ...passage } }} beforeEach={at('/books/2/pages/3')} />
 
 <Story name="Wiktionary looking up" play={choose('привыкший')} parameters={{ server: { 'GET /api/wiktionary': { delay: 'never' } } }} />
 
@@ -257,23 +258,23 @@
 	}}
 />
 
-<Story name="Just after Mark as read: the day so far" args={{ data: afterRead }} parameters={at('/books/2/pages/2?read')} />
+<Story name="Just after Mark as read: the day so far" args={{ data: afterRead }} beforeEach={at('/books/2/pages/2?read')} />
 
-<Story name="The last Page, Read" args={{ data: lastPage }} parameters={at('/books/2/pages/3')} />
+<Story name="The last Page, Read" args={{ data: lastPage }} beforeEach={at('/books/2/pages/3')} />
 
-<Story name="A Book in Chapters" args={{ data: chapters }} parameters={at(`/books/${chapters.book.id}/pages/4`)} />
+<Story name="A Book in Chapters" args={{ data: chapters }} beforeEach={at(`/books/${chapters.book.id}/pages/4`)} />
 
 <Story
 	name="A Book in Chapters, its Contents open"
 	args={{ data: chapters }}
-	parameters={at(`/books/${chapters.book.id}/pages/4`)}
+	beforeEach={at(`/books/${chapters.book.id}/pages/4`)}
 	play={async ({ canvas, userEvent }: Play) => {
 		await userEvent.click(canvas.getByTitle('Chapters'));
 		await expect(canvas.getByRole('link', { name: /Глава II · Письмо/ })).toBeVisible();
 	}}
 />
 
-<Story name="Before a Book's first Chapter" args={{ data: beforeChapters }} parameters={at(`/books/${beforeChapters.book.id}/pages/1`)} />
+<Story name="Before a Book's first Chapter" args={{ data: beforeChapters }} beforeEach={at(`/books/${beforeChapters.book.id}/pages/1`)} />
 
 <Story name="A Status was refused" play={async ({ canvas, userEvent }: Play) => {
 		await userEvent.click(word(canvas, 'блондинка'));

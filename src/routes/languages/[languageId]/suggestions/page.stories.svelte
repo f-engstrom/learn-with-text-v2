@@ -3,6 +3,7 @@
 	import { fixtures } from '#fixtures';
 	import type { Suggestion } from '#lib/suggestions.ts';
 	import Screen from '#stories/Screen.svelte';
+	import { at } from '#stories/at.ts';
 	import Page from './+page.svelte';
 
 	const { routes, emptyRoutes } = fixtures;
@@ -16,12 +17,12 @@
 		{ title: 'Как птицы находят дорогу домой', url: 'https://example.org/birds', feed: 'Новости науки', unknownShare: 0.03, pageCount: 1 }
 	];
 	const withSuggestions = (suggestions: Promise<unknown>, data = routes.suggestions) => ({ ...data, suggestions });
-	const at = (path: string) => ({ sveltekit_experimental: { state: { page: { url: new URL(path, location.origin) } } } });
 	const { Story } = preview.meta({
 		title: 'Screens/Suggestions',
 		component: Screen,
 		args: { screen: Page, data: withSuggestions(Promise.resolve({ found })) },
-		parameters: { layout: 'fullscreen', ...at('/languages/4/suggestions') }
+		beforeEach: at('/languages/4/suggestions'),
+		parameters: { layout: 'fullscreen' }
 	});
 </script>
 

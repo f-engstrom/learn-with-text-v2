@@ -3,16 +3,18 @@
 	import preview from '../../../../../.storybook/preview';
 	import { fixtures } from '#fixtures';
 	import Screen from '#stories/Screen.svelte';
+	import { at } from '#stories/at.ts';
 	import Page from './+page.svelte';
 	import { pagesSoFar, photosOfPages, readsPages } from '#stories/photos.ts';
 
 	const { messy, many, long, chapters } = fixtures.editing;
-	const at = (id: number) => ({ sveltekit_experimental: { state: { page: { url: new URL(`/books/${id}/edit`, location.origin) } } } });
+	const edit = (id: number) => at(`/books/${id}/edit`);
 	const { Story } = preview.meta({
 		title: 'Screens/Book',
 		component: Screen,
 		args: { screen: Page, data: messy },
-		parameters: { layout: 'fullscreen', ...at(messy.book.id) }
+		beforeEach: edit(messy.book.id),
+		parameters: { layout: 'fullscreen' }
 	});
 </script>
 
@@ -35,12 +37,12 @@
 	}}
 />
 
-<Story name="Edit: Many Pages" args={{ data: many }} parameters={at(many.book.id)} />
+<Story name="Edit: Many Pages" args={{ data: many }} beforeEach={edit(many.book.id)} />
 
 <Story
 	name="Edit: Adding Pages in the middle"
 	args={{ data: many }}
-	parameters={at(many.book.id)}
+	beforeEach={edit(many.book.id)}
 	play={async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
 		await userEvent.click(canvas.getByRole('button', { name: 'Add Pages after Page 12' }));
@@ -54,7 +56,8 @@
 <Story
 	name="Edit: A photo beside new Pages"
 	args={{ data: many }}
-	parameters={{ ...at(many.book.id), ...readsPages }}
+	beforeEach={edit(many.book.id)}
+	parameters={readsPages}
 	play={async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
 		await userEvent.click(canvas.getByRole('button', { name: 'Add Pages after Page 12' }));
@@ -70,18 +73,18 @@
 	}}
 />
 
-<Story name="Edit: A Page longer than usual" args={{ data: long }} parameters={at(long.book.id)} />
+<Story name="Edit: A Page longer than usual" args={{ data: long }} beforeEach={edit(long.book.id)} />
 
 <Story name="Edit: Refused" args={{ form: { message: 'Another Book came from that web address.' } }} />
 
-<Story name="Edit: A short Book" args={{ data: fixtures.routes.editBook! }} parameters={at(fixtures.routes.editBook!.book.id)} />
+<Story name="Edit: A short Book" args={{ data: fixtures.routes.editBook! }} beforeEach={edit(fixtures.routes.editBook!.book.id)} />
 
-<Story name="Edit: A Book in Chapters" args={{ data: chapters }} parameters={at(chapters.book.id)} />
+<Story name="Edit: A Book in Chapters" args={{ data: chapters }} beforeEach={edit(chapters.book.id)} />
 
 <Story
 	name="Edit: Marking where a Chapter starts"
 	args={{ data: chapters }}
-	parameters={at(chapters.book.id)}
+	beforeEach={edit(chapters.book.id)}
 	play={async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
 		await userEvent.click(canvas.getAllByRole('button', { name: 'Start a Chapter here' })[0]);

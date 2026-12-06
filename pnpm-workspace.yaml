@@ -4,3 +4,13 @@ allowBuilds:
   esbuild: true
 
 engineStrict: true
+
+minimumReleaseAgeExclude:
+  - '@storybook/addon-a11y@11.0.0'
+  - '@storybook/addon-themes@11.0.0'
+  - '@storybook/addon-vitest@11.0.0'
+  - '@storybook/builder-vite@11.0.0'
+  - '@storybook/svelte-vite@11.0.0'
+  - '@storybook/svelte@11.0.0'
+  - '@storybook/sveltekit@11.0.0'
+  - storybook@11.0.0
